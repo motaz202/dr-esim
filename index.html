@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلكوم وبيلفون - متجر الشرائح الذكي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #1e293b;
+            --accent: #f59e0b;
+            --accent2: #3b82f6;
+            --gold: #fbbf24;
+            --light: #f1f5f9;
+            --white: #ffffff;
+            --gray: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.12);
+            --radius: 24px;
+            --radius-sm: 14px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.7;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%233b82f6" fill-opacity="0.05" d="M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,138.7C672,128,768,160,864,181.3C960,203,1056,213,1152,197.3C1248,181,1344,139,1392,117.3L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-position: bottom;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        .top-bar {
+            background: linear-gradient(90deg, #0f172a, #1e293b, #0f172a);
+            background-size: 200% 100%;
+            color: white;
+            text-align: center;
+            padding: 12px 15px;
+            font-size: 0.95em;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            animation: gradientShift 8s ease infinite;
+        }
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .top-bar span { color: var(--gold); font-weight: 700; }
+        .top-bar .close-bar {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2em;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        .top-bar .close-bar:hover { opacity: 1; }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .back-to-top.visible { opacity: 1; visibility: visible; }
+        .back-to-top:hover { transform: translateY(-5px); box-shadow: 0 12px 35px rgba(245, 158, 11, 0.6); }
+
+        /* زر لوحة التحكم */
+        .admin-float-btn {
+            position: fixed;
+            bottom: 100px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1em;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.5);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            animation: adminPulse 3s ease-in-out infinite;
+        }
+        @keyframes adminPulse {
+            0%, 100% { box-shadow: 0 8px 25px rgba(15, 23, 42, 0.4); }
+            50% { box-shadow: 0 12px 35px rgba(245, 158, 11, 0.5), 0 0 20px rgba(245, 158, 11, 0.2); }
+        }
+        .admin-float-btn:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(245, 158, 11, 0.6); background: var(--primary); }
+        .admin-float-btn.logged-in { background: #22c55e; border-color: #22c55e; color: white; animation: none; }
+
+        .admin-login-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .admin-login-overlay.active { display: flex; }
+        .admin-login-modal {
+            background: white;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            animation: scaleIn 0.3s ease;
+        }
+        .admin-login-modal .login-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.8em;
+            color: var(--gold);
+        }
+        .admin-login-modal h2 { margin-bottom: 8px; color: var(--primary); font-size: 1.4em; }
+        .admin-login-modal p { color: var(--gray); font-size: 0.9em; margin-bottom: 25px; }
+        .admin-login-modal .input-group { position: relative; margin-bottom: 20px; }
+        .admin-login-modal input {
+            width: 100%;
+            padding: 15px 20px;
+            padding-left: 50px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'Cairo', sans-serif;
+            font-size: 1em;
+            font-weight: 600;
+            transition: var(--transition);
+            background: var(--light);
+            text-align: right;
+        }
+        .admin-login-modal input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.1); background: white; }
+        .admin-login-modal .input-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 1.1em; }
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), #d97706);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: var(--transition);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(245, 158, 11, 0.5); }
+        .login-error { color: #ef4444; font-size: 0.85em; margin-top: 10px; display: none; font-weight: 600; }
+        .login-error.show { display: block; animation: shake 0.5s ease; }
+
+        .admin-dashboard-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .admin-dashboard-overlay.active { display: flex; }
+        .admin-dashboard {
+            background: white;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 1100px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 0;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            animation: scaleIn 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .admin-dashboard-header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-radius: var(--radius) var(--radius) 0 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .admin-dashboard-header h2 { font-size: 1.3em; display: flex; align-items: center; gap: 10px; }
+        .admin-dashboard-header h2 i { color: var(--gold); }
+        .admin-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-admin-sm {
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.85em;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-admin-sm.btn-save { background: #22c55e; color: white; }
+        .btn-admin-sm.btn-save:hover { background: #16a34a; transform: translateY(-2px); }
+        .btn-admin-sm.btn-reset { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .btn-admin-sm.btn-reset:hover { background: #fde68a; transform: translateY(-2px); }
+        .btn-admin-sm.btn-logout { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .btn-admin-sm.btn-logout:hover { background: #fecaca; transform: translateY(-2px); }
+        .btn-admin-sm.btn-close { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); font-size: 1em; width: 40px; height: 40px; padding: 0; border-radius: 50%; justify-content: center; }
+        .btn-admin-sm.btn-close:hover { background: rgba(255,255,255,0.25); }
+        .admin-dashboard-body { padding: 25px 30px; display: grid; grid-template-columns: 1fr 380px; gap: 25px; flex: 1; overflow-y: auto; }
+        .admin-section-title { font-size: 1.05em; font-weight: 700; color: var(--primary); margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .admin-section-title i { color: var(--accent); }
+        .admin-table-wrapper { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); max-height: 55vh; overflow-y: auto; }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.85em; min-width: 700px; }
+        .admin-table th { background: #f8fafc; padding: 14px 12px; text-align: center; font-weight: 700; color: var(--secondary); position: sticky; top: 0; z-index: 2; border-bottom: 2px solid var(--border); white-space: nowrap; }
+        .admin-table td { padding: 12px; text-align: center; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .admin-table tr:hover td { background: #f8fafc; }
+        .featured-badge-sm { display: inline-block; background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 20px; font-size: 0.8em; font-weight: 700; }
+        .unlimited-badge-sm { display: inline-block; background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 20px; font-size: 0.8em; font-weight: 700; }
+        .btn-edit-row { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 600; font-size: 0.8em; transition: all 0.2s; }
+        .btn-edit-row:hover { background: #2563eb; color: white; }
+        .btn-delete-row { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 6px 14px; border-radius: 20px; cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 600; font-size: 0.8em; transition: all 0.2s; margin-right: 6px; }
+        .btn-delete-row:hover { background: #dc2626; color: white; }
+        .admin-form-card { background: #f8fafc; border-radius: var(--radius-sm); padding: 20px; border: 2px dashed var(--border); position: sticky; top: 80px; }
+        .admin-form-card h3 { font-size: 1em; font-weight: 700; color: var(--primary); margin-bottom: 18px; text-align: center; }
+        .admin-form-group { margin-bottom: 14px; }
+        .admin-form-group label { display: block; font-weight: 700; font-size: 0.85em; color: var(--secondary); margin-bottom: 5px; }
+        .admin-form-group input, .admin-form-group select { width: 100%; padding: 11px 14px; border: 2px solid var(--border); border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 0.9em; font-weight: 600; transition: var(--transition); background: white; }
+        .admin-form-group input:focus, .admin-form-group select:focus { border-color: var(--accent2); outline: none; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.08); }
+        .admin-check-group { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .admin-check-group input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+        .admin-check-group label { font-weight: 700; font-size: 0.9em; color: var(--secondary); cursor: pointer; }
+        .btn-add-plan { width: 100%; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border: none; padding: 13px; font-size: 1em; font-weight: 700; border-radius: 10px; cursor: pointer; font-family: 'Cairo', sans-serif; transition: var(--transition); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2); margin-top: 5px; }
+        .btn-add-plan:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4); }
+        .btn-add-plan.editing { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .btn-cancel-edit { width: 100%; background: #f1f5f9; color: var(--gray); border: 1px solid var(--border); padding: 10px; font-size: 0.9em; font-weight: 600; border-radius: 10px; cursor: pointer; font-family: 'Cairo', sans-serif; transition: all 0.2s; margin-top: 8px; display: none; }
+        .btn-cancel-edit.show { display: block; }
+        .admin-stats-mini { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .admin-stat-mini { flex: 1; min-width: 80px; background: white; padding: 12px; border-radius: 10px; text-align: center; border: 1px solid var(--border); font-weight: 700; font-size: 0.85em; }
+        .admin-stat-mini .val { font-size: 1.4em; color: var(--primary); }
+
+        @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+        @media (max-width: 900px) {
+            .admin-dashboard-body { grid-template-columns: 1fr; padding: 15px; }
+            .admin-form-card { position: static; }
+            .admin-dashboard-header { padding: 15px; }
+            .admin-dashboard-header h2 { font-size: 1.1em; }
+            .admin-table { min-width: 600px; font-size: 0.75em; }
+            .btn-admin-sm { font-size: 0.75em; padding: 8px 12px; }
+        }
+
+        .chat-widget { position: fixed; bottom: 30px; right: 30px; z-index: 999; }
+        .chat-toggle { width: 60px; height: 60px; background: linear-gradient(135deg, #25D366, #128C7E); border: none; border-radius: 50%; color: white; font-size: 1.5em; cursor: pointer; box-shadow: 0 8px 30px rgba(37, 211, 102, 0.4); transition: all 0.3s; display: flex; align-items: center; justify-content: center; position: relative; }
+        .chat-toggle:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(37, 211, 102, 0.6); }
+        .chat-toggle .pulse { position: absolute; width: 100%; height: 100%; border-radius: 50%; background: rgba(37, 211, 102, 0.3); animation: pulseRing 2s infinite; }
+        @keyframes pulseRing { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+        .chat-panel { position: absolute; bottom: 75px; right: 0; width: 350px; max-height: 500px; background: white; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); overflow: hidden; display: none; flex-direction: column; border: 1px solid var(--border); }
+        .chat-panel.active { display: flex; }
+        .chat-header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 20px; text-align: center; }
+        .chat-header h3 { font-size: 1.1em; margin-bottom: 5px; }
+        .chat-header p { font-size: 0.85em; opacity: 0.8; }
+        .chat-body { padding: 20px; overflow-y: auto; max-height: 350px; flex: 1; display: flex; flex-direction: column; }
+        .chat-msg { margin-bottom: 15px; padding: 12px 16px; border-radius: 18px; max-width: 85%; font-size: 0.9em; line-height: 1.6; animation: fadeInUp 0.3s ease; }
+        .chat-msg.bot { background: var(--light); color: var(--secondary); border-bottom-right-radius: 4px; margin-right: auto; }
+        .chat-msg.user { background: linear-gradient(135deg, var(--accent2), #2563eb); color: white; border-bottom-left-radius: 4px; margin-left: auto; }
+        .chat-quick-replies { display: flex; flex-wrap: wrap; gap: 8px; padding: 15px; border-top: 1px solid var(--border); }
+        .chat-quick-btn { background: white; border: 2px solid var(--border); padding: 8px 16px; border-radius: 20px; font-family: 'Cairo', sans-serif; font-size: 0.85em; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--secondary); }
+        .chat-quick-btn:hover { border-color: var(--accent2); color: var(--accent2); transform: translateY(-2px); }
+        .scroll-progress { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2)); z-index: 1001; transition: width 0.1s; width: 0%; }
+        .live-counter { position: fixed; top: 60px; left: 20px; background: white; padding: 10px 18px; border-radius: 50px; box-shadow: var(--shadow); font-size: 0.85em; font-weight: 700; color: var(--secondary); display: flex; align-items: center; gap: 8px; z-index: 100; border: 1px solid var(--border); animation: slideInLeft 0.5s ease; }
+        .live-counter .dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; animation: blink 2s infinite; }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+        @keyframes slideInLeft { from { transform: translateX(-100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .container { max-width: 900px; margin: 0 auto; padding: 0 20px 30px; }
+        .header { text-align: center; padding: 40px 20px 30px; position: relative; }
+        .logo-icon { width: 110px; height: 110px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2), 0 0 0 8px rgba(245, 158, 11, 0.1); transition: var(--transition); animation: pulseGlow 3s ease-in-out infinite; padding: 10px; background: radial-gradient(circle at 30% 30%, #ffffff, #f1f5f9); }
+        @keyframes pulseGlow { 0%,100% { box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2), 0 0 0 8px rgba(245, 158, 11, 0.1); } 50% { box-shadow: 0 25px 55px rgba(245, 158, 11, 0.4), 0 0 25px rgba(59, 130, 246, 0.2), 0 0 0 14px rgba(245, 158, 11, 0.05); } }
+        .logo-text { font-size: 2.8em; font-weight: 900; letter-spacing: -1px; line-height: 1.2; color: var(--primary); }
+        .logo-text .brand { background: linear-gradient(135deg, #f59e0b, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .logo-text .and { font-weight: 400; color: var(--gray); font-size: 0.6em; -webkit-text-fill-color: initial; }
+        .subtitle { color: var(--gray); font-size: 1.05em; max-width: 650px; margin: 15px auto 0; font-weight: 500; }
+        .promo-line { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 12px 20px; border-radius: 50px; display: inline-block; font-weight: 700; font-size: 1.1em; margin: 20px auto 10px; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3); animation: pulsePromo 2s ease-in-out infinite; cursor: pointer; transition: transform 0.3s; }
+        .promo-line:hover { transform: scale(1.05); }
+        @keyframes pulsePromo { 0%,100% { transform: scale(1); box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3); } 50% { transform: scale(1.02); box-shadow: 0 12px 35px rgba(245, 158, 11, 0.5); } }
+        .promo-line i { margin-left: 8px; }
+        .features-bar { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin: 25px 0 10px; }
+        .feature-badge { background: white; padding: 12px 22px; border-radius: 50px; font-size: 0.9em; font-weight: 700; box-shadow: 0 5px 20px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 8px; transition: var(--transition); border: 1px solid var(--border); color: var(--secondary); cursor: default; }
+        .feature-badge:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--accent); color: #d97706; }
+        .search-section { margin-bottom: 25px; }
+        .search-box { position: relative; background: white; border-radius: var(--radius); box-shadow: var(--shadow); border: 2px solid var(--border); overflow: hidden; transition: var(--transition); }
+        .search-box:focus-within { border-color: var(--accent2); box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.1); }
+        .search-box input { width: 100%; padding: 18px 60px 18px 20px; border: none; font-family: 'Cairo', sans-serif; font-size: 1.05em; font-weight: 600; background: transparent; outline: none; }
+        .search-box i { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 1.3em; }
+        .search-tags { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .search-tag { background: white; border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.85em; font-weight: 600; color: var(--gray); cursor: pointer; transition: all 0.2s; }
+        .search-tag:hover, .search-tag.active { background: var(--accent2); color: white; border-color: var(--accent2); transform: translateY(-2px); }
+        .filters-card { background: white; border-radius: var(--radius); padding: 25px 30px; box-shadow: var(--shadow); display: flex; gap: 25px; flex-wrap: wrap; margin-bottom: 30px; border: 1px solid var(--border); }
+        .filter-group { flex: 1; min-width: 180px; }
+        .filter-group label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--secondary); font-size: 0.95em; }
+        .filter-group label i { margin-left: 6px; color: var(--accent); }
+        select { width: 100%; padding: 14px 18px; border: 2px solid var(--border); border-radius: var(--radius-sm); background: var(--light); font-size: 1em; font-family: 'Cairo', sans-serif; cursor: pointer; transition: var(--transition); appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23f59e0b' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 18px center; padding-left: 40px; font-weight: 600; }
+        select:focus { border-color: var(--accent2); outline: none; box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.15); background: white; }
+        .compare-bar { background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border: 2px dashed var(--accent2); border-radius: var(--radius); padding: 20px; margin-bottom: 25px; text-align: center; display: none; }
+        .compare-bar.active { display: block; animation: fadeInUp 0.4s ease; }
+        .compare-bar h3 { color: var(--primary); margin-bottom: 15px; font-size: 1.1em; }
+        .compare-items { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .compare-item { background: white; padding: 10px 20px; border-radius: 12px; font-weight: 700; color: var(--secondary); box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; }
+        .compare-item .remove-compare { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; background: #ef4444; color: white; border: none; border-radius: 50%; cursor: pointer; font-size: 0.7em; display: flex; align-items: center; justify-content: center; }
+        .btn-compare-action { background: linear-gradient(135deg, var(--accent2), #2563eb); color: white; border: none; padding: 10px 25px; border-radius: 50px; font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer; margin-top: 15px; transition: all 0.3s; }
+        .btn-compare-action:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3); }
+        .plans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; margin-bottom: 35px; }
+        .plan-card { background: white; border-radius: var(--radius); padding: 25px 22px 22px; box-shadow: var(--shadow); transition: var(--transition); border: 2px solid transparent; position: relative; overflow: hidden; }
+        .plan-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #f59e0b, #3b82f6); opacity: 0; transition: var(--transition); }
+        .plan-card:hover { transform: translateY(-6px); box-shadow: 0 30px 50px rgba(0,0,0,0.15); border-color: rgba(245, 158, 11, 0.3); }
+        .plan-card:hover::before { opacity: 1; }
+        .plan-card.featured { background: linear-gradient(white, white) padding-box, linear-gradient(135deg, #f59e0b, #d97706) border-box; border-color: rgba(245, 158, 11, 0.6); }
+        .plan-card.featured::before { opacity: 1; background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+        .plan-card.hidden { display: none; }
+        .offer-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 6px 18px; border-radius: 50px; font-size: 0.85em; font-weight: 800; display: inline-block; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3); }
+        .offer-badge i { margin-left: 5px; }
+        .company-badge { display: inline-block; padding: 6px 16px; border-radius: 50px; font-size: 0.8em; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 12px; }
+        .badge-wecom { background: #dcfce7; color: #166534; }
+        .badge-selcom { background: #e0e7ff; color: #3730a3; }
+        .badge-cellcom { background: #dbeafe; color: #1e40af; }
+        .badge-partnet { background: #ffedd5; color: #9a3412; }
+        .badge-hot { background: #ffe4e6; color: #9f1239; }
+        .badge-pelephone { background: #f3e8ff; color: #6b21a8; }
+        .badge-aloha { background: #ccfbf1; color: #115e59; }
+        .badge-ramilevi { background: #fef3c7; color: #92400e; }
+        .plan-name { font-size: 1.1em; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+        .plan-data { font-size: 0.9em; color: var(--gray); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .plan-data i { color: var(--accent2); font-size: 0.9em; }
+        .plan-duration { display: inline-block; background: var(--light); padding: 6px 16px; border-radius: 50px; font-size: 0.85em; font-weight: 600; margin-bottom: 15px; color: var(--secondary); border: 1px solid var(--border); }
+        .price-tag { font-size: 1.8em; font-weight: 900; color: #0f172a; margin-bottom: 18px; display: flex; align-items: baseline; gap: 4px; }
+        .price-tag .currency { font-size: 0.6em; font-weight: 600; color: var(--gray); }
+        .price-per-gb { font-size: 0.75em; color: #22c55e; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 4px; }
+        .card-actions { display: flex; gap: 10px; }
+        .btn-select { flex: 1; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border: none; padding: 13px; border-radius: var(--radius-sm); font-size: 1em; font-weight: 700; cursor: pointer; transition: var(--transition); font-family: 'Cairo', sans-serif; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2); }
+        .btn-select:hover { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4); transform: translateY(-3px); }
+        .btn-compare { width: 45px; background: var(--light); border: 2px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 1.1em; color: var(--gray); transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .btn-compare:hover, .btn-compare.active { border-color: var(--accent2); color: var(--accent2); background: #eff6ff; }
+        .no-plans { text-align: center; grid-column: 1/-1; padding: 50px; color: var(--gray); font-size: 1.2em; }
+        .stats-section { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 35px; }
+        .stat-card { background: white; border-radius: var(--radius-sm); padding: 20px; text-align: center; box-shadow: var(--shadow); border: 1px solid var(--border); transition: var(--transition); }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        .stat-card .stat-icon { font-size: 2em; margin-bottom: 10px; }
+        .stat-card .stat-number { font-size: 1.8em; font-weight: 900; color: var(--primary); line-height: 1; }
+        .stat-card .stat-label { font-size: 0.85em; color: var(--gray); margin-top: 5px; font-weight: 600; }
+        .order-card { background: white; border-radius: var(--radius); padding: 35px 32px; box-shadow: var(--shadow-lg); margin-bottom: 30px; border: 1px solid var(--border); }
+        .order-card h2 { text-align: center; color: var(--primary); margin-bottom: 8px; font-size: 1.8em; font-weight: 900; }
+        .order-card .order-subtitle { text-align: center; color: var(--gray); margin-bottom: 25px; font-size: 0.95em; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .form-group { margin-bottom: 20px; position: relative; }
+        .form-group.full { grid-column: 1/-1; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 700; color: var(--secondary); font-size: 0.9em; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 15px 18px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 1em; font-family: 'Cairo', sans-serif; transition: var(--transition); background: var(--light); }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent2); outline: none; box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.1); background: white; }
+        .selected-plans-preview { background: #f0f9ff; border: 2px dashed var(--accent2); border-radius: var(--radius-sm); padding: 15px; margin-bottom: 20px; display: none; }
+        .selected-plans-preview.active { display: block; animation: fadeInUp 0.3s ease; }
+        .selected-plans-preview h4 { color: var(--primary); margin-bottom: 10px; font-size: 1em; }
+        .selected-plan-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: white; border-radius: 10px; margin-bottom: 8px; font-weight: 600; font-size: 0.9em; }
+        .selected-plan-item .remove-plan { background: #fee2e2; color: #ef4444; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 0.8em; display: flex; align-items: center; justify-content: center; }
+        .total-price { text-align: center; font-size: 1.3em; font-weight: 900; color: var(--primary); margin: 15px 0; padding: 15px; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: var(--radius-sm); display: none; }
+        .total-price.active { display: block; }
+        .btn-submit { width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; padding: 16px; font-size: 1.2em; font-weight: 700; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); font-family: 'Cairo', sans-serif; margin-top: 10px; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3); }
+        .btn-submit:hover { background: linear-gradient(135deg, #d97706, #b45309); box-shadow: 0 15px 35px rgba(245, 158, 11, 0.5); transform: translateY(-3px); }
+        .payment-badge { text-align: center; margin-top: 15px; font-weight: 700; background: #f0fdf4; padding: 10px; border-radius: var(--radius-sm); border: 2px dashed #3b82f6; font-size: 0.95em; color: #166534; }
+        .footer { text-align: center; padding: 30px 20px; color: var(--gray); font-size: 0.9em; border-top: 2px solid var(--border); margin-top: 15px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); }
+        .footer .footer-brand { font-weight: 900; color: var(--primary); font-size: 1.6em; margin-bottom: 8px; }
+        .footer .footer-brand .highlight { background: linear-gradient(135deg, #f59e0b, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .whatsapp-links { margin-top: 15px; display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; }
+        .whatsapp-link { display: inline-flex; align-items: center; gap: 8px; background: #25D366; color: white; padding: 10px 20px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 0.9em; transition: var(--transition); box-shadow: 0 5px 15px rgba(37, 211, 102, 0.2); }
+        .whatsapp-link:hover { background: #128C7E; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(37, 211, 102, 0.4); }
+        .copyright { margin-top: 15px; color: #94a3b8; font-size: 0.85em; }
+        .toast-container { position: fixed; top: 20px; left: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; padding: 16px 24px; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 12px; font-weight: 600; animation: slideInLeft 0.4s ease, fadeOut 0.4s ease 3s forwards; border-right: 4px solid var(--accent2); max-width: 350px; }
+        .toast.success { border-right-color: #22c55e; }
+        .toast.error { border-right-color: #ef4444; }
+        .toast.warning { border-right-color: var(--accent); }
+        @keyframes fadeOut { to { opacity: 0; transform: translateX(-100px); } }
+        .countdown-section { background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: var(--radius); padding: 25px; margin-bottom: 30px; text-align: center; border: 2px solid rgba(245, 158, 11, 0.3); }
+        .countdown-section h3 { color: var(--primary); margin-bottom: 15px; font-size: 1.2em; }
+        .countdown-timer { display: flex; justify-content: center; gap: 15px; }
+        .countdown-item { background: white; padding: 15px 20px; border-radius: var(--radius-sm); min-width: 70px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .countdown-item .number { font-size: 2em; font-weight: 900; color: var(--primary); line-height: 1; }
+        .countdown-item .label { font-size: 0.8em; color: var(--gray); font-weight: 600; margin-top: 5px; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) {
+            .logo-text { font-size: 2em; }
+            .form-row { grid-template-columns: 1fr; }
+            .plans-grid { grid-template-columns: 1fr; }
+            .filters-card { flex-direction: column; gap: 15px; }
+            .chat-panel { width: calc(100vw - 40px); right: -10px; }
+            .countdown-timer { gap: 8px; }
+            .countdown-item { padding: 10px 12px; min-width: 55px; }
+            .countdown-item .number { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <div class="top-bar" id="topBar">
+        📢 توصيل سريع لجميع المناطق — <span>الدفع عند الاستلام</span>
+        <button class="close-bar" onclick="document.getElementById('topBar').style.display='none'"><i class="fa-solid fa-times"></i></button>
+    </div>
+    <div class="live-counter" id="liveCounter"><span class="dot"></span> <span id="visitorCount">12</span> زائر حالياً</div>
+    <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0, behavior:'smooth'})"><i class="fa-solid fa-arrow-up"></i></button>
+    <button class="admin-float-btn" id="adminFloatBtn" title="لوحة التحكم الإدارية" onclick="handleAdminBtnClick()"><i class="fa-solid fa-gear"></i></button>
+
+    <!-- نافذة تسجيل الدخول -->
+    <div class="admin-login-overlay" id="adminLoginOverlay">
+        <div class="admin-login-modal">
+            <div class="login-icon"><i class="fa-solid fa-lock"></i></div>
+            <h2>🔐 لوحة التحكم الإدارية</h2>
+            <p>أدخل كلمة المرور للوصول إلى لوحة الإدارة</p>
+            <div class="input-group">
+                <input type="password" id="adminPasswordInput" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')attemptLogin()">
+                <span class="input-icon"><i class="fa-solid fa-key"></i></span>
+            </div>
+            <button class="btn-login" onclick="attemptLogin()"><i class="fa-solid fa-right-to-bracket"></i> دخول</button>
+            <p class="login-error" id="loginError">❌ كلمة المرور غير صحيحة</p>
+            <!-- تم إخفاء تلميح كلمة المرور بالكامل -->
+        </div>
+    </div>
+
+    <!-- لوحة التحكم -->
+    <div class="admin-dashboard-overlay" id="adminDashboardOverlay">
+        <div class="admin-dashboard">
+            <div class="admin-dashboard-header">
+                <h2><i class="fa-solid fa-sliders"></i> لوحة التحكم - إدارة الباقات والعروض</h2>
+                <div class="admin-header-actions">
+                    <button class="btn-admin-sm btn-save" onclick="saveAllChanges()"><i class="fa-solid fa-floppy-disk"></i> حفظ التغييرات</button>
+                    <button class="btn-admin-sm btn-reset" onclick="resetToDefaults()"><i class="fa-solid fa-rotate-left"></i> استعادة الافتراضي</button>
+                    <button class="btn-admin-sm btn-logout" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> خروج</button>
+                    <button class="btn-admin-sm btn-close" onclick="closeAdminDashboard()"><i class="fa-solid fa-times"></i></button>
+                </div>
+            </div>
+            <div class="admin-dashboard-body">
+                <div>
+                    <div class="admin-stats-mini">
+                        <div class="admin-stat-mini"><div class="val" id="adminTotalPlans">0</div><div>إجمالي الباقات</div></div>
+                        <div class="admin-stat-mini"><div class="val" id="adminTotalCompanies">0</div><div>شركة مختلفة</div></div>
+                        <div class="admin-stat-mini"><div class="val" id="adminFeaturedCount">0</div><div>عروض مميزة</div></div>
+                    </div>
+                    <div class="admin-section-title"><i class="fa-solid fa-list-check"></i> قائمة الباقات الحالية</div>
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead><tr><th>#</th><th>الشركة</th><th>اسم الباقة</th><th>البيانات</th><th>المدة</th><th>السعر (₪)</th><th>مميز</th><th>إجراءات</th></tr></thead>
+                            <tbody id="adminPlansTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="admin-form-card" id="adminFormCard">
+                    <h3 id="adminFormTitle"><i class="fa-solid fa-plus-circle"></i> إضافة باقة جديدة</h3>
+                    <div class="admin-form-group"><label>الشركة</label><select id="adminPlanCompany"><option value="wecom">WeCom</option><option value="selcom">سلكوم</option><option value="pelephone">بيبفلون</option><option value="partner">بارتنر</option><option value="hot">Hot Mobile</option><option value="ramilevi">رامي ليفي</option><option value="aloha">الوها</option></select></div>
+                    <div class="admin-form-group"><label>اسم الباقة</label><input type="text" id="adminPlanName" placeholder="مثال: WeCom باقة 500 جيجا"></div>
+                    <div class="admin-form-group"><label>حجم البيانات (جيجا)</label><input type="number" id="adminPlanData" placeholder="مثال: 500" min="1" value="500"></div>
+                    <div class="admin-check-group"><input type="checkbox" id="adminPlanUnlimited" onchange="toggleUnlimitedInput()"><label for="adminPlanUnlimited">🚀 بيانات غير محدودة</label></div>
+                    <div class="admin-form-group"><label>المدة (بالأيام)</label><select id="adminPlanDuration"><option value="7">7 أيام (أسبوع)</option><option value="30" selected>30 يوم (شهر)</option><option value="90">90 يوم (3 شهور)</option><option value="365">365 يوم (سنة)</option></select></div>
+                    <div class="admin-form-group"><label>السعر (شيكل)</label><input type="number" id="adminPlanPrice" placeholder="مثال: 49" min="0" value="49"></div>
+                    <div class="admin-check-group"><input type="checkbox" id="adminPlanFeatured"><label for="adminPlanFeatured">⭐ عرض مميز</label></div>
+                    <input type="hidden" id="adminEditingId" value="">
+                    <button class="btn-add-plan" id="btnAddPlan" onclick="savePlan()"><i class="fa-solid fa-plus"></i> إضافة الباقة</button>
+                    <button class="btn-cancel-edit" id="btnCancelEdit" onclick="cancelEdit()"><i class="fa-solid fa-xmark"></i> إلغاء التعديل</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- المحادثة -->
+    <div class="chat-widget">
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header"><h3>🤖 مساعد سلكوم الذكي</h3><p>أجيب على جميع استفساراتك على مدار الساعة</p></div>
+            <div class="chat-body" id="chatBody"><div class="chat-msg bot">مرحباً بك في متجر سلكوم وبيلفون! 🌟 كيف أقدر أساعدك اليوم؟!</div></div>
+            <div class="chat-quick-replies" id="chatQuickReplies">
+                <button class="chat-quick-btn" data-msg="أفضل العروض">🔥 أفضل العروض</button>
+                <button class="chat-quick-btn" data-msg="التوصيل">🚚 التوصيل</button>
+                <button class="chat-quick-btn" data-msg="الدفع">💳 طرق الدفع</button>
+                <button class="chat-quick-btn" data-msg="دعم فني">🛠️ دعم فني</button>
+            </div>
+        </div>
+        <button class="chat-toggle" id="chatToggle" onclick="toggleChat()"><span class="pulse"></span><i class="fa-brands fa-whatsapp"></i></button>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="compare-modal-overlay" id="compareModalOverlay">
+        <div class="compare-modal" id="compareModal"><button class="close-modal" onclick="closeCompareModal()"><i class="fa-solid fa-times"></i></button><h2 style="text-align:center;color:var(--primary);">📊 مقارنة الباقات</h2><div id="compareTableContainer"></div></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo-icon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="url(#grad)" stroke-width="4"/><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><text x="50" y="62" text-anchor="middle" font-size="28" font-weight="900" fill="#0f172a">SIM</text></svg></div>
+            <div class="logo-text"><span class="brand">سلكوم</span> <span class="and">&</span> <span class="brand">بيلفون</span></div>
+            <p class="subtitle">متجر الشرائح الذكي | أفضل العروض وأسرع توصيل في كل مكان</p>
+            <div class="promo-line glow-text" onclick="scrollToOrder()"><i class="fa-solid fa-bolt"></i> عروض اليوم الخاصة - اطلب الآن واحصل على شحن مجاني</div>
+            <div class="features-bar">
+                <div class="feature-badge"><span class="icon">📦</span> توصيل سريع</div>
+                <div class="feature-badge"><span class="icon">💳</span> ادفع عند الاستلام</div>
+                <div class="feature-badge"><span class="icon">🔄</span> تفعيل فوري</div>
+                <div class="feature-badge"><span class="icon">🏷️</span> أقل الأسعار</div>
+            </div>
+        </div>
+        <div class="countdown-section"><h3>⏳ العرض الخاص بينتهي خلال</h3><div class="countdown-timer"><div class="countdown-item"><div class="number" id="cdHours">04</div><div class="label">ساعة</div></div><div class="countdown-item"><div class="number" id="cdMinutes">32</div><div class="label">دقيقة</div></div><div class="countdown-item"><div class="number" id="cdSeconds">15</div><div class="label">ثانية</div></div></div></div>
+        <div class="stats-section">
+            <div class="stat-card"><div class="stat-icon">🚀</div><div class="stat-number">24</div><div class="stat-label">ساعة توصيل</div></div>
+            <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-number">#1</div><div class="stat-label">الأفضل مبيعاً</div></div>
+        </div>
+        <div class="search-section">
+            <div class="search-box"><input type="text" id="searchInput" placeholder="🔍 ابحث عن باقة أو شركة..."><i class="fa-solid fa-magnifying-glass"></i></div>
+            <div class="search-tags" id="searchTags"><span class="search-tag active" data-filter="all">الكل</span><span class="search-tag" data-filter="wecom">WeCom</span><span class="search-tag" data-filter="selcom">سلكوم</span><span class="search-tag" data-filter="pelephone">بيبفلون</span><span class="search-tag" data-filter="partner">بارتنر</span><span class="search-tag" data-filter="hot">Hot Mobile</span><span class="search-tag" data-filter="ramilevi">رامي ليفي</span><span class="search-tag" data-filter="aloha">الوها</span></div>
+        </div>
+        <div class="filters-card">
+            <div class="filter-group"><label><i class="fa-solid fa-building"></i> الشركة</label><select id="filterCompany"><option value="all">جميع الشركات</option><option value="wecom">WeCom</option><option value="selcom">سلكوم</option><option value="pelephone">بيبفلون</option><option value="partner">بارتنر</option><option value="hot">Hot Mobile</option><option value="ramilevi">رامي ليفي</option><option value="aloha">الوها</option></select></div>
+            <div class="filter-group"><label><i class="fa-solid fa-wifi"></i> حجم الباقة</label><select id="filterData"><option value="all">كل الأحجام</option><option value="50">حتى 50 جيجا</option><option value="100">50 - 100 جيجا</option><option value="200">100 - 200 جيجا</option><option value="500">200 - 500 جيجا</option><option value="unlimited">غير محدود</option></select></div>
+            <div class="filter-group"><label><i class="fa-solid fa-clock"></i> المدة</label><select id="filterDuration"><option value="all">كل المدد</option><option value="7">أسبوع</option><option value="30">شهر</option><option value="90">3 شهور</option><option value="365">سنة</option></select></div>
+            <div class="filter-group"><label><i class="fa-solid fa-sort"></i> الترتيب</label><select id="filterSort"><option value="default">المميز أولاً</option><option value="price-asc">السعر: من الأقل</option><option value="price-desc">السعر: من الأعلى</option><option value="data-desc">البيانات: الأكبر</option></select></div>
+        </div>
+        <div class="compare-bar" id="compareBar"><h3>📊 مقارنة الباقات</h3><div class="compare-items" id="compareItems"></div><button class="btn-compare-action" onclick="showCompareModal()"><i class="fa-solid fa-scale-balanced"></i> قارن الآن</button><button class="btn-compare-action" style="background:#ef4444;margin-right:10px;" onclick="clearCompare()"><i class="fa-solid fa-trash"></i> مسح الكل</button></div>
+        <div class="plans-grid" id="plansGrid"></div>
+        <div class="order-card" id="orderSection">
+            <h2>📝 نموذج الطلب</h2><p class="order-subtitle">املأ البيانات وسنتواصل معك فوراً للتوصيل</p>
+            <div class="selected-plans-preview" id="selectedPlansPreview"><h4>📋 الباقات المختارة</h4><div id="selectedPlansList"></div><div class="total-price" id="totalPrice">الإجمالي: 0 ₪</div></div>
+            <form id="orderForm">
+                <div class="form-row">
+                    <div class="form-group"><label><i class="fa-solid fa-user"></i> الاسم الكامل</label><input type="text" id="custName" placeholder="أدخل اسمك الكامل" required></div>
+                    <div class="form-group"><label><i class="fa-solid fa-phone"></i> رقم الجوال</label><input type="tel" id="custPhone" placeholder="05xxxxxxxx" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label><i class="fa-solid fa-location-dot"></i> المدينة</label><select id="custCity"><option value="">اختر المدينة</option><option>غزة</option><option>خانيونس</option><option>الشمال</option><option>دير البلح</option><option>النصيرات</option><option>القرارة</option><option>الضفة الغربية</option></select></div>
+                    <div class="form-group"><label><i class="fa-solid fa-map-pin"></i> العنوان التفصيلي</label><input type="text" id="custAddress" placeholder="الشارع، رقم المبنى"></div>
+                </div>
+                <div class="form-group full"><label><i class="fa-solid fa-note-sticky"></i> ملاحظات إضافية</label><textarea id="custNotes" placeholder="أي ملاحظات..."></textarea></div>
+                <button type="submit" class="btn-submit" id="submitBtn"><span class="text"><i class="fa-brands fa-whatsapp"></i> أرسل الطلب عبر واتساب</span><span class="loading"><i class="fa-solid fa-spinner fa-spin"></i> جارٍ الإرسال...</span></button>
+            </form>
+            <div class="payment-badge"><i class="fa-solid fa-shield-halved"></i> ادفع عند الاستلام | شحن مجاني | تفعيل فوري</div>
+        </div>
+        <div class="footer">
+            <div class="footer-brand"><span class="highlight">سلكوم</span> & <span class="highlight">بيلفون</span></div>
+            <p>متجر الشرائح الذكي - أفضل العروض وأسرع توصيل</p>
+            <div class="whatsapp-links">
+                <a class="whatsapp-link" href="https://wa.me/972567725080" target="_blank"><i class="fa-brands fa-whatsapp"></i> واتساب: +972 56-772-5080</a>
+                <a class="whatsapp-link" href="https://wa.me/972594882070" target="_blank"><i class="fa-brands fa-whatsapp"></i> واتساب: +972 59-488-2070</a>
+            </div>
+            <p class="copyright">© 2026 جميع الحقوق محفوظة - سلكوم وبيلفون</p>
+        </div>
+    </div>
+
+    <script>
+        // ========== البيانات الافتراضية للباقات ==========
+        const defaultPlansData = [
+            { id: 1, company: 'wecom', name: 'WeCom باقة 500 جيجا', dataGB: 500, duration: 30, price: 49, featured: true, badgeClass: 'badge-wecom', badgeText: 'WeCom', durationText: 'شهر', unlimited: false },
+            { id: 2, company: 'wecom', name: 'WeCom 3 شهور 500 جيجا', dataGB: 500, duration: 90, price: 149, featured: false, badgeClass: 'badge-wecom', badgeText: 'WeCom', durationText: '3 شهور', unlimited: false },
+            { id: 3, company: 'selcom', name: 'سلكوم 500 جيجا', dataGB: 500, duration: 30, price: 59, featured: false, badgeClass: 'badge-selcom', badgeText: 'سلكوم', durationText: 'شهر', unlimited: false },
+            { id: 4, company: 'selcom', name: 'سلكوم 100 جيجا', dataGB: 100, duration: 30, price: 49, featured: false, badgeClass: 'badge-selcom', badgeText: 'سلكوم', durationText: 'شهر', unlimited: false },
+            { id: 5, company: 'selcom', name: 'سلكوم 3 شهور', dataGB: 500, duration: 90, price: 149, featured: false, badgeClass: 'badge-selcom', badgeText: 'سلكوم', durationText: '3 شهور', unlimited: false },
+            { id: 6, company: 'pelephone', name: 'بيبفلون 500 جيجا', dataGB: 500, duration: 30, price: 69, featured: false, badgeClass: 'badge-pelephone', badgeText: 'بيبفلون', durationText: 'شهر', unlimited: false },
+            { id: 7, company: 'pelephone', name: 'بيبفلون 150 جيجا', dataGB: 150, duration: 30, price: 49, featured: false, badgeClass: 'badge-pelephone', badgeText: 'بيبفلون', durationText: 'شهر', unlimited: false },
+            { id: 8, company: 'hot', name: 'Hot Mobile 150 جيجا', dataGB: 150, duration: 30, price: 49, featured: false, badgeClass: 'badge-hot', badgeText: 'Hot Mobile', durationText: 'شهر', unlimited: false },
+            { id: 9, company: 'hot', name: 'Hot Mobile 250 جيجا', dataGB: 250, duration: 30, price: 55, featured: false, badgeClass: 'badge-hot', badgeText: 'Hot Mobile', durationText: 'شهر', unlimited: false },
+            { id: 10, company: 'hot', name: 'Hot Mobile 3 شهور', dataGB: 250, duration: 90, price: 149, featured: true, badgeClass: 'badge-hot', badgeText: 'Hot Mobile', durationText: '3 شهور', unlimited: false },
+            { id: 11, company: 'partner', name: 'بارتنر 500 جيجا', dataGB: 500, duration: 30, price: 59, featured: false, badgeClass: 'badge-partnet', badgeText: 'بارتنر', durationText: 'شهر', unlimited: false },
+            { id: 12, company: 'ramilevi', name: 'رامي ليفي 2000 جيجا', dataGB: 2000, duration: 30, price: 59, featured: true, badgeClass: 'badge-ramilevi', badgeText: 'رامي ليفي', durationText: 'شهر', unlimited: false },
+            { id: 13, company: 'ramilevi', name: 'رامي ليفي 3 شهور', dataGB: 2000, duration: 90, price: 139, featured: false, badgeClass: 'badge-ramilevi', badgeText: 'رامي ليفي', durationText: '3 شهور', unlimited: false },
+            { id: 14, company: 'aloha', name: 'الوها 150 جيجا', dataGB: 150, duration: 30, price: 59, featured: false, badgeClass: 'badge-aloha', badgeText: 'الوها', durationText: 'شهر', unlimited: false }
+        ];
+
+        function loadPlansFromStorage() {
+            try { const s = localStorage.getItem('selcom_plans_data'); if (s) { const p = JSON.parse(s); if (Array.isArray(p) && p.length > 0) return p; } } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultPlansData));
+        }
+        function savePlansToStorage() { try { localStorage.setItem('selcom_plans_data', JSON.stringify(plansData)); return true; } catch (e) { return false; } }
+
+        let plansData = loadPlansFromStorage();
+        let selectedPlans = [], compareList = [], currentFilter = 'all', isAdminLoggedIn = false, editingPlanId = null;
+        const ADMIN_PASSWORD = 'motaz2026';
+
+        function getDurationText(d) { const m = { 7: 'أسبوع', 30: 'شهر', 90: '3 شهور', 365: 'سنة' }; return m[d] || d + ' يوم'; }
+        function getBadgeClass(c) { const m = { wecom: 'badge-wecom', selcom: 'badge-selcom', cellcom: 'badge-cellcom', pelephone: 'badge-pelephone', partner: 'badge-partnet', hot: 'badge-hot', aloha: 'badge-aloha', ramilevi: 'badge-ramilevi' }; return m[c] || 'badge-wecom'; }
+        function getBadgeText(c) { const m = { wecom: 'WeCom', selcom: 'سلكوم', cellcom: 'Cellcom', pelephone: 'بيبفلون', partner: 'بارتنر', hot: 'Hot Mobile', aloha: 'الوها', ramilevi: 'رامي ليفي' }; return m[c] || c; }
+        function getCompanyIcon(c) { const i = { wecom: '📶', selcom: '📶', cellcom: '📡', pelephone: '📞', partner: '🌐', hot: '🔥', aloha: '🏝️', ramilevi: '🛒' }; return i[c] || '📱'; }
+        function formatPrice(p) { return p.toLocaleString() + ' ₪'; }
+        function formatData(g) { return g === Infinity || g >= 99999 ? 'غير محدود' : g + ' جيجا'; }
+        function getPricePerGB(p) { if (p.unlimited || p.dataGB === Infinity || p.dataGB >= 99999) return 'غير محدود'; return (p.price / p.dataGB).toFixed(2) + ' ₪ لكل جيجا'; }
+        function getNextId() { return plansData.length === 0 ? 1 : Math.max(...plansData.map(p => p.id)) + 1; }
+        function normalizePlan(p) { return { ...p, unlimited: p.unlimited || p.dataGB === Infinity || p.dataGB >= 99999, dataGB: p.unlimited ? Infinity : (p.dataGB || 0), durationText: getDurationText(p.duration), badgeClass: getBadgeClass(p.company), badgeText: getBadgeText(p.company) }; }
+        function normalizeAllPlans() { plansData = plansData.map(p => normalizePlan(p)); }
+
+        function renderPlans(filtered) {
+            const g = document.getElementById('plansGrid');
+            if (filtered.length === 0) { g.innerHTML = '<div class="no-plans"><i class="fa-solid fa-circle-exclamation"></i>لا توجد باقات مطابقة</div>'; return; }
+            g.innerHTML = filtered.map(p => {
+                const ca = compareList.find(c => c.id === p.id) ? 'active' : '';
+                const sel = selectedPlans.find(s => s.id === p.id);
+                return `<div class="plan-card ${p.featured ? 'featured' : ''}" data-id="${p.id}">
+                    ${p.featured ? '<span class="offer-badge"><i class="fa-solid fa-star"></i> عرض مميز</span>' : ''}
+                    <span class="company-badge ${p.badgeClass}">${getCompanyIcon(p.company)} ${p.badgeText}</span>
+                    <h3 class="plan-name">${p.name}</h3><div class="plan-data"><i class="fa-solid fa-wifi"></i> ${formatData(p.dataGB)}</div>
+                    <span class="plan-duration"><i class="fa-solid fa-clock"></i> ${p.durationText}</span>
+                    <div class="price-tag">${p.price} <span class="currency">₪</span></div>
+                    <div class="price-per-gb"><i class="fa-solid fa-chart-line"></i> ${getPricePerGB(p)}</div>
+                    <div class="card-actions">
+                        <button class="btn-select" onclick="selectPlan(${p.id})"><i class="fa-solid fa-cart-shopping"></i> ${sel ? 'تم الاختيار ✓' : 'اختر الباقة'}</button>
+                        <button class="btn-compare ${ca}" onclick="toggleCompare(${p.id})" title="مقارنة"><i class="fa-solid fa-scale-balanced"></i></button>
+                    </div></div>`;
+            }).join('');
+        }
+
+        function filterAndSortPlans() {
+            const cf = document.getElementById('filterCompany').value, df = document.getElementById('filterData').value;
+            const durf = document.getElementById('filterDuration').value, sf = document.getElementById('filterSort').value;
+            const st = document.getElementById('searchInput').value.toLowerCase();
+            let f = plansData.filter(p => {
+                if (currentFilter !== 'all' && p.company !== currentFilter) return false;
+                if (cf !== 'all' && p.company !== cf) return false;
+                if (df === '50' && (p.dataGB > 50 || p.unlimited)) return false;
+                if (df === '100' && (p.dataGB < 50 || p.dataGB > 100 || p.unlimited)) return false;
+                if (df === '200' && (p.dataGB < 100 || p.dataGB > 200 || p.unlimited)) return false;
+                if (df === '500' && (p.dataGB < 200 || p.dataGB > 500 || p.unlimited)) return false;
+                if (df === 'unlimited' && !p.unlimited) return false;
+                if (durf !== 'all' && p.duration !== parseInt(durf)) return false;
+                if (st && !p.name.toLowerCase().includes(st) && !p.company.toLowerCase().includes(st)) return false;
+                return true;
+            });
+            if (sf === 'price-asc') f.sort((a, b) => a.price - b.price);
+            if (sf === 'price-desc') f.sort((a, b) => b.price - a.price);
+            if (sf === 'data-desc') f.sort((a, b) => (b.dataGB === Infinity ? 99999 : b.dataGB) - (a.dataGB === Infinity ? 99999 : a.dataGB));
+            renderPlans(f);
+        }
+
+        function renderAllPlans() { normalizeAllPlans(); filterAndSortPlans(); if (isAdminLoggedIn) { renderAdminTable(); updateAdminStats(); } }
+        function selectPlan(id) { const p = plansData.find(x => x.id === id); if (!p) return; const ei = selectedPlans.findIndex(x => x.id === id); if (ei > -1) { selectedPlans.splice(ei, 1); showToast('تم إزالة الباقة', 'warning'); } else { if (selectedPlans.length >= 5) { showToast('5 باقات كحد أقصى', 'error'); return; } selectedPlans.push(p); showToast('تمت الإضافة 🎉', 'success'); } updateSelectedPlansUI(); renderAllPlans(); }
+        function updateSelectedPlansUI() { const pr = document.getElementById('selectedPlansPreview'), l = document.getElementById('selectedPlansList'), t = document.getElementById('totalPrice'); if (selectedPlans.length === 0) { pr.classList.remove('active'); t.classList.remove('active'); l.innerHTML = ''; return; } pr.classList.add('active'); l.innerHTML = selectedPlans.map(p => `<div class="selected-plan-item"><span>${getCompanyIcon(p.company)} ${p.name} - ${formatPrice(p.price)}</span><button class="remove-plan" onclick="selectPlan(${p.id})"><i class="fa-solid fa-times"></i></button></div>`).join(''); t.classList.add('active'); t.textContent = '💰 الإجمالي: ' + formatPrice(selectedPlans.reduce((s, p) => s + p.price, 0)); }
+        function toggleCompare(id) { const p = plansData.find(x => x.id === id); if (!p) return; const ei = compareList.findIndex(x => x.id === id); if (ei > -1) compareList.splice(ei, 1); else { if (compareList.length >= 4) { showToast('4 باقات كحد أقصى', 'error'); return; } compareList.push(p); } updateCompareBar(); renderAllPlans(); }
+        function updateCompareBar() { const b = document.getElementById('compareBar'), i = document.getElementById('compareItems'); if (compareList.length === 0) { b.classList.remove('active'); i.innerHTML = ''; return; } b.classList.add('active'); i.innerHTML = compareList.map(p => `<div class="compare-item">${p.name} - ${formatPrice(p.price)}<button class="remove-compare" onclick="toggleCompare(${p.id})"><i class="fa-solid fa-times"></i></button></div>`).join(''); }
+        function clearCompare() { compareList = []; updateCompareBar(); renderAllPlans(); closeCompareModal(); showToast('تم مسح المقارنة', 'warning'); }
+        function showCompareModal() { if (compareList.length < 2) { showToast('اختر باقتين على الأقل', 'error'); return; } const o = document.getElementById('compareModalOverlay'), c = document.getElementById('compareTableContainer'); const bp = Math.min(...compareList.map(p => p.price)); let h = '<table class="compare-table"><thead><tr><th>الميزة</th>'; compareList.forEach(p => h += `<th>${getCompanyIcon(p.company)} ${p.badgeText}</th>`); h += '</tr></thead><tbody><tr><td><strong>السعر</strong></td>'; compareList.forEach(p => h += `<td class="${p.price === bp ? 'winner' : ''}">${formatPrice(p.price)} ${p.price === bp ? '🏆' : ''}</td>`); h += '</tr><tr><td><strong>البيانات</strong></td>'; compareList.forEach(p => h += `<td>${formatData(p.dataGB)}</td>`); h += '</tr><tr><td><strong>المدة</strong></td>'; compareList.forEach(p => h += `<td>${p.durationText}</td>`); h += '</tr></tbody></table>'; c.innerHTML = h; o.classList.add('active'); }
+        function closeCompareModal() { document.getElementById('compareModalOverlay').classList.remove('active'); }
+        function scrollToOrder() { document.getElementById('orderSection').scrollIntoView({ behavior: 'smooth' }); }
+        function showToast(m, t = 'success') { const ct = document.getElementById('toastContainer'), to = document.createElement('div'); to.className = `toast ${t}`; const ic = { success: '✅', error: '❌', warning: '⚠️' }; to.innerHTML = `<span>${ic[t] || '📢'}</span> ${m}`; ct.appendChild(to); setTimeout(() => to.remove(), 3500); }
+        function toggleChat() { document.getElementById('chatPanel').classList.toggle('active'); }
+        function initChat() { document.querySelectorAll('.chat-quick-btn').forEach(b => { b.addEventListener('click', function() { const m = this.dataset.msg, bd = document.getElementById('chatBody'); const u = document.createElement('div'); u.className = 'chat-msg user'; u.textContent = m; bd.appendChild(u); const bt = document.createElement('div'); bt.className = 'chat-msg bot'; const r = { 'أفضل العروض': '🔥 أفضل العروض: WeCom 500GB بـ 49₪، رامي ليفي 2000GB بـ 59₪!', 'التوصيل': '🚚 نوصل لجميع المناطق خلال 24 ساعة، والشحن مجاني للطلبات فوق 150₪!', 'الدفع': '💳 نقبل الدفع عند الاستلام، بطاقات ائتمان، وجوال باي وبال باي وبند فلسطين واي براق وPayPal!', 'دعم فني': '🛠️ للدعم الفني:\n+972 56-772-5080\n+972 59-488-2070' }; bt.textContent = r[m] || 'شكراً لتواصلك!'; setTimeout(() => { bd.appendChild(bt); bd.scrollTop = bd.scrollHeight; }, 500); bd.scrollTop = bd.scrollHeight; }); }); }
+        function initCountdown() { let ts = 4 * 3600 + 32 * 60 + 15; setInterval(() => { if (ts <= 0) ts = 24 * 3600; ts--; document.getElementById('cdHours').textContent = String(Math.floor(ts / 3600)).padStart(2, '0'); document.getElementById('cdMinutes').textContent = String(Math.floor((ts % 3600) / 60)).padStart(2, '0'); document.getElementById('cdSeconds').textContent = String(ts % 60).padStart(2, '0'); }, 1000); }
+        function initLiveVisitor() { setInterval(() => { document.getElementById('visitorCount').textContent = Math.floor(Math.random() * 20) + 8; }, 8000); }
+
+        // لوحة التحكم
+        function handleAdminBtnClick() { isAdminLoggedIn ? openAdminDashboard() : openLoginModal(); }
+        function openLoginModal() { document.getElementById('adminLoginOverlay').classList.add('active'); document.getElementById('adminPasswordInput').value = ''; document.getElementById('loginError').classList.remove('show'); setTimeout(() => document.getElementById('adminPasswordInput').focus(), 300); }
+        function closeLoginModal() { document.getElementById('adminLoginOverlay').classList.remove('active'); }
+        function attemptLogin() { if (document.getElementById('adminPasswordInput').value === ADMIN_PASSWORD) { isAdminLoggedIn = true; document.getElementById('adminFloatBtn').classList.add('logged-in'); closeLoginModal(); openAdminDashboard(); showToast('✅ تم تسجيل الدخول بنجاح', 'success'); } else { document.getElementById('loginError').classList.add('show'); } }
+        function logoutAdmin() { if (confirm('تأكد من حفظ التغييرات قبل الخروج')) { isAdminLoggedIn = false; document.getElementById('adminFloatBtn').classList.remove('logged-in'); closeAdminDashboard(); showToast('تم تسجيل الخروج', 'warning'); } }
+        function openAdminDashboard() { normalizeAllPlans(); renderAdminTable(); updateAdminStats(); resetAdminForm(); document.getElementById('adminDashboardOverlay').classList.add('active'); document.body.style.overflow = 'hidden'; }
+        function closeAdminDashboard() { document.getElementById('adminDashboardOverlay').classList.remove('active'); document.body.style.overflow = ''; renderAllPlans(); }
+        function updateAdminStats() { document.getElementById('adminTotalPlans').textContent = plansData.length; document.getElementById('adminTotalCompanies').textContent = new Set(plansData.map(p => p.company)).size; document.getElementById('adminFeaturedCount').textContent = plansData.filter(p => p.featured).length; }
+        function renderAdminTable() { document.getElementById('adminPlansTableBody').innerHTML = plansData.map(p => `<tr><td>${p.id}</td><td>${getCompanyIcon(p.company)} ${p.badgeText}</td><td>${p.name}</td><td>${formatData(p.dataGB)}</td><td>${p.durationText}</td><td><strong>${formatPrice(p.price)}</strong></td><td>${p.featured ? '<span class="featured-badge-sm">⭐ مميز</span>' : '—'}</td><td><button class="btn-edit-row" onclick="editPlan(${p.id})"><i class="fa-solid fa-pen-to-square"></i> تعديل</button><button class="btn-delete-row" onclick="deletePlan(${p.id})"><i class="fa-solid fa-trash"></i> حذف</button></td></tr>`).join(''); }
+        function editPlan(id) { const p = plansData.find(x => x.id === id); if (!p) return; editingPlanId = id; document.getElementById('adminPlanCompany').value = p.company; document.getElementById('adminPlanName').value = p.name; document.getElementById('adminPlanData').value = p.unlimited ? '' : p.dataGB; document.getElementById('adminPlanUnlimited').checked = p.unlimited; document.getElementById('adminPlanDuration').value = p.duration; document.getElementById('adminPlanPrice').value = p.price; document.getElementById('adminPlanFeatured').checked = p.featured; document.getElementById('adminEditingId').value = id; document.getElementById('adminFormTitle').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> تعديل الباقة #' + id; document.getElementById('btnAddPlan').innerHTML = '<i class="fa-solid fa-check"></i> حفظ التعديلات'; document.getElementById('btnAddPlan').classList.add('editing'); document.getElementById('btnCancelEdit').classList.add('show'); toggleUnlimitedInput(); }
+        function cancelEdit() { editingPlanId = null; resetAdminForm(); showToast('تم إلغاء التعديل', 'warning'); }
+        function resetAdminForm() { editingPlanId = null; document.getElementById('adminPlanCompany').value = 'wecom'; document.getElementById('adminPlanName').value = ''; document.getElementById('adminPlanData').value = '500'; document.getElementById('adminPlanUnlimited').checked = false; document.getElementById('adminPlanDuration').value = '30'; document.getElementById('adminPlanPrice').value = '49'; document.getElementById('adminPlanFeatured').checked = false; document.getElementById('adminEditingId').value = ''; document.getElementById('adminFormTitle').innerHTML = '<i class="fa-solid fa-plus-circle"></i> إضافة باقة جديدة'; document.getElementById('btnAddPlan').innerHTML = '<i class="fa-solid fa-plus"></i> إضافة الباقة'; document.getElementById('btnAddPlan').classList.remove('editing'); document.getElementById('btnCancelEdit').classList.remove('show'); document.getElementById('adminPlanData').disabled = false; }
+        function toggleUnlimitedInput() { const c = document.getElementById('adminPlanUnlimited').checked; document.getElementById('adminPlanData').disabled = c; if (c) document.getElementById('adminPlanData').value = ''; else if (!document.getElementById('adminPlanData').value) document.getElementById('adminPlanData').value = '500'; }
+        function savePlan() { const co = document.getElementById('adminPlanCompany').value, na = document.getElementById('adminPlanName').value.trim(), un = document.getElementById('adminPlanUnlimited').checked, dg = un ? Infinity : (parseInt(document.getElementById('adminPlanData').value) || 0), du = parseInt(document.getElementById('adminPlanDuration').value), pr = parseInt(document.getElementById('adminPlanPrice').value) || 0, fe = document.getElementById('adminPlanFeatured').checked; if (!na) { showToast('⚠️ أدخل اسم الباقة', 'error'); return; } if (!un && dg <= 0) { showToast('⚠️ أدخل حجم بيانات صحيح', 'error'); return; } if (pr <= 0) { showToast('⚠️ أدخل سعر صحيح', 'error'); return; } if (editingPlanId) { const i = plansData.findIndex(x => x.id === editingPlanId); if (i > -1) { plansData[i] = normalizePlan({ ...plansData[i], company: co, name: na, dataGB: dg, unlimited: un, duration: du, price: pr, featured: fe }); showToast('✅ تم تحديث الباقة', 'success'); } } else { plansData.push(normalizePlan({ id: getNextId(), company: co, name: na, dataGB: dg, unlimited: un, duration: du, price: pr, featured: fe })); showToast('🎉 تمت إضافة الباقة', 'success'); } savePlansToStorage(); resetAdminForm(); renderAdminTable(); updateAdminStats(); renderAllPlans(); }
+        function deletePlan(id) { if (plansData.length <= 1) { showToast('⚠️ يجب بقاء باقة واحدة', 'error'); return; } const p = plansData.find(x => x.id === id); if (!p) return; if (confirm(`حذف "${p.name}"؟`)) { plansData = plansData.filter(x => x.id !== id); selectedPlans = selectedPlans.filter(x => x.id !== id); compareList = compareList.filter(x => x.id !== id); if (editingPlanId === id) resetAdminForm(); savePlansToStorage(); updateSelectedPlansUI(); updateCompareBar(); renderAdminTable(); updateAdminStats(); renderAllPlans(); showToast('🗑️ تم الحذف', 'warning'); } }
+        function saveAllChanges() { normalizeAllPlans(); savePlansToStorage(); showToast('💾 تم الحفظ', 'success'); renderAllPlans(); }
+        function resetToDefaults() { if (confirm('⚠️ استعادة جميع الباقات الافتراضية؟')) { plansData = JSON.parse(JSON.stringify(defaultPlansData)); normalizeAllPlans(); selectedPlans = []; compareList = []; editingPlanId = null; resetAdminForm(); savePlansToStorage(); updateSelectedPlansUI(); updateCompareBar(); renderAdminTable(); updateAdminStats(); renderAllPlans(); showToast('🔄 تمت الاستعادة', 'success'); } }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            normalizeAllPlans(); renderAllPlans(); initChat(); initCountdown(); initLiveVisitor();
+            document.getElementById('filterCompany').addEventListener('change', renderAllPlans);
+            document.getElementById('filterData').addEventListener('change', renderAllPlans);
+            document.getElementById('filterDuration').addEventListener('change', renderAllPlans);
+            document.getElementById('filterSort').addEventListener('change', renderAllPlans);
+            document.getElementById('searchInput').addEventListener('input', renderAllPlans);
+            document.querySelectorAll('.search-tag').forEach(t => { t.addEventListener('click', function() { document.querySelectorAll('.search-tag').forEach(x => x.classList.remove('active')); this.classList.add('active'); currentFilter = this.dataset.filter; document.getElementById('filterCompany').value = 'all'; document.getElementById('searchInput').value = ''; renderAllPlans(); }); });
+            document.getElementById('orderForm').addEventListener('submit', function(e) { e.preventDefault(); const b = document.getElementById('submitBtn'); if (selectedPlans.length === 0) { showToast('اختر باقة واحدة على الأقل', 'error'); return; } b.classList.add('loading-state'); b.disabled = true; const n = document.getElementById('custName').value, ph = document.getElementById('custPhone').value, ci = document.getElementById('custCity').value, ad = document.getElementById('custAddress').value, no = document.getElementById('custNotes').value; let msg = `🚀 طلب جديد:%0A👤 ${n}%0A📞 ${ph}%0A📍 ${ci} - ${ad}%0A%0A📋 الباقات:%0A`; selectedPlans.forEach(p => msg += `- ${p.name} (${formatPrice(p.price)})%0A`); msg += `%0A💰 الإجمالي: ${formatPrice(selectedPlans.reduce((s, p) => s + p.price, 0))}%0A`; if (no) msg += `📝 ${no}%0A`; setTimeout(() => { window.open(`https://wa.me/972567725080?text=${msg}`, '_blank'); b.classList.remove('loading-state'); b.disabled = false; showToast('تم فتح واتساب 🎉', 'success'); }, 1500); });
+            window.addEventListener('scroll', function() { const st = window.scrollY, dh = document.documentElement.scrollHeight - window.innerHeight; document.getElementById('scrollProgress').style.width = (st / dh) * 100 + '%'; document.getElementById('backToTop').classList.toggle('visible', st > 400); });
+            document.getElementById('compareModalOverlay').addEventListener('click', function(e) { if (e.target === this) closeCompareModal(); });
+            document.getElementById('adminLoginOverlay').addEventListener('click', function(e) { if (e.target === this) closeLoginModal(); });
+            document.getElementById('adminDashboardOverlay').addEventListener('click', function(e) { if (e.target === this) closeAdminDashboard(); });
+        });
+    </script>
+</body>
+</html>
+ 
